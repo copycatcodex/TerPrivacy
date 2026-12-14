@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 140.293 144.357">
+  <defs>
+    <style>
+      .cls-1{fill:#bb0000}
+      .cls-2{fill:#000000}
+    </style>
+  </defs>
+  <title>Artboard 2</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g>
+      <path d="M70.147 96.771 L70.147 96.771 C82.643 96.771 92.773 106.901 92.773 119.397 L92.773 119.397 C92.773 131.893 82.643 142.023 70.147 142.023 L70.147 142.023 C57.651 142.023 47.521 131.893 47.521 119.397 L47.521 119.397 C47.521 106.901 57.651 96.771 70.147 96.771 Z" class="cls-1"/>
+      <rect x="47.521" y="2.334" width="45.252" height="45.252" class="cls-2"/>
+      <rect x="92.773" y="2.334" width="45.252" height="45.252" class="cls-2"/>
+      <rect x="2.268" y="2.334" width="45.253" height="45.252" class="cls-2"/>
+      <polygon points="47.521,47.586 92.773,47.586 92.773,47.586 47.521,92.839 47.521,92.839" class="cls-2"/>
+    </g>
+  </g>
+</svg>
