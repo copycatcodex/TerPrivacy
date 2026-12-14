@@ -30,15 +30,17 @@ const SB = {
     // shortcut: Instagram markup gives no reliable way to tell names from previews, so items are by element type; split further once real DM HTML is available.
     ig: {
       // span:not(span span) = outermost spans only, so nested text is not blurred twice.
-      text: { label: 'Names, previews & messages', sel: [`span:not(span span)${IG_NOT}`, `div[dir="auto"]:not(:has(span))${IG_NOT}`], unit: IG_UNIT },
+      // div:not(:has(*)) = innermost divs, for text placed straight in a div (e.g. reply bubbles).
+      text: { label: 'Names, previews & messages', sel: [`span:not(span span)${IG_NOT}`, `div[dir="auto"]:not(:has(span))${IG_NOT}`, `div:not(:has(*))${IG_NOT}`], unit: IG_UNIT },
       media: { label: 'Photos, avatars & videos', sel: [`img${IG_SKIP}`, `video${IG_SKIP}`], unit: IG_UNIT },
       input: { label: 'Message input box', sel: ['[contenteditable="true"]', '[role="textbox"]', 'textarea'], unit: [] },
     },
   },
 
   // Marks Instagram's left menu (logo, Home, Search, Explore, Reels, Messages, ...) as [data-sb-skip].
-  // shortcut: found by its links, then widened while the column stays narrower than 400px; upgrade if IG renames these routes.
-  IG_MENU_LINKS: 'a[href="/"], a[href="/explore/"], a[href="/reels/"], a[href^="/direct/inbox"]',
+  // shortcut: found by its Explore and Reels links (exact paths appear only in the menu), then widened while
+  // the column stays narrower than 400px, which also takes in the logo and "More"; upgrade if IG renames these routes.
+  IG_MENU_LINKS: 'a[href="/explore/"], a[href="/reels/"]',
   markIgSidebar(doc) {
     const links = [...doc.querySelectorAll(SB.IG_MENU_LINKS)].filter(a => !a.closest('[data-sb-skip]'));
     if (links.length < 2) return null;

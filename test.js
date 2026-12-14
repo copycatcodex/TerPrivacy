@@ -43,6 +43,7 @@ css = ig({ inbox: true, popup: false });
 assert(css.includes('html.sb-ig-inbox body span:not(span span):not(nav *)'));
 assert(css.includes(':is(html.sb-ig-inbox body a:hover *,'));
 assert(!css.includes('[data-sb-igpop]'));
+assert(css.includes('body div:not(:has(*)):not(nav *):not([data-sb-skip] *)')); // text straight in a div (reply bubbles)
 assert(ig({ popup: true }).includes('[data-sb-igpop] img'));
 css = ig({ mode: 'pick', items: { text: false, media: true, input: false } });
 assert(css.includes('body img') && !css.includes('span:not') && !css.includes('textarea'));

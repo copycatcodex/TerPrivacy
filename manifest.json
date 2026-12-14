@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TerPrivacy",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Blur WhatsApp Web and Instagram DMs for privacy. Hover to peek.",
   "permissions": [
     "storage"
