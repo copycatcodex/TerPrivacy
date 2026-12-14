@@ -36,17 +36,23 @@ assert.strictEqual(SB.withDefaults('wa', { hover: 'off' }).hover, false);
 assert.strictEqual(SB.withDefaults('wa', { hover: 'pick', hoverItems: {} }).hover, true);
 assert(!('hoverItems' in SB.withDefaults('wa', { hoverItems: {} })));
 assert.strictEqual(SB.withDefaults('wa', { items: { input: true } }).items.name, true);
-assert.strictEqual(SB.withDefaults('ig', { inbox: false }).items.text, true); // v1.x ig had no items
+// v1.2 instagram "text" item splits into name/preview/message
+let m = SB.withDefaults('ig', { items: { text: false, media: true, input: false } });
+assert.deepStrictEqual([m.items.name, m.items.preview, m.items.message, 'text' in m.items], [false, false, false, false]);
+assert.strictEqual(SB.withDefaults('ig', { inbox: false }).items.name, true);
 
-// instagram: scopes x items, pick mode, hover on whole thread row
+// instagram: untagged elements always blurred, tagged ones per item, hover on whole thread row
 css = ig({ inbox: true, popup: false });
 assert(css.includes('html.sb-ig-inbox body span:not(span span):not(nav *)'));
+assert(css.includes('html.sb-ig-inbox body img:not(nav *):not([data-sb-skip] *):not([data-tp])'));
+assert(css.includes('html.sb-ig-inbox body [data-tp="name"]{'));
 assert(css.includes(':is(html.sb-ig-inbox body a:hover *,'));
 assert(!css.includes('[data-sb-igpop]'));
-assert(css.includes('body div:not(:has(*)):not(nav *):not([data-sb-skip] *)')); // text straight in a div (reply bubbles)
-assert(ig({ popup: true }).includes('[data-sb-igpop] img'));
-css = ig({ mode: 'pick', items: { text: false, media: true, input: false } });
-assert(css.includes('body img') && !css.includes('span:not') && !css.includes('textarea'));
+assert(ig({ popup: true }).includes('[data-sb-igpop] [data-tp="avatar"]'));
+css = ig({ mode: 'pick', items: { name: false, avatar: true, preview: false, message: true, media: false, input: false } });
+assert(css.includes('[data-tp="avatar"]') && css.includes('[data-tp="message"]'));
+assert(!css.includes('[data-tp="name"]') && !css.includes('[data-tp="preview"]') && !css.includes('[data-tp="media"]') && !css.includes('textarea'));
+assert(css.includes(':not([data-tp])')); // pick mode still pre-blurs untagged elements
 assert(!ig({ hover: false }).includes(':hover'));
 assert.strictEqual(ig({ inbox: false, popup: false }), '');
 

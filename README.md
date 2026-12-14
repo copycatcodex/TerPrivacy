@@ -39,7 +39,7 @@ TerPrivacy is a lightweight browser extension that blurs chats on **WhatsApp Web
 **Pickable elements**
 
 - **WhatsApp:** contact/group names, profile photos, last message preview, message text, media (photos/videos/stickers), message input box
-- **Instagram:** names, previews & messages · photos, avatars & videos · message input box
+- **Instagram:** names, profile photos, last message preview, message text, media (photos/videos), message input box
 
 Settings save automatically, sync across your browsers, and apply right away without a page reload.
 
@@ -47,10 +47,7 @@ Settings save automatically, sync across your browsers, and apply right away wit
 
 TerPrivacy is not on the Chrome Web Store yet. Load it manually, which takes about a minute:
 
-1. **Download** the code: click **Code → Download ZIP** and extract it, or run:
-   ```bash
-   git clone https://github.com/copycatcodex/TerPrivacy.git
-   ```
+1. **Download [TerPrivacy.zip](https://github.com/copycatcodex/TerPrivacy/releases/latest/download/TerPrivacy.zip)** from the latest release and extract it. You get a `TerPrivacy` folder.
 2. Open the extensions page:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
@@ -59,12 +56,24 @@ TerPrivacy is not on the Chrome Web Store yet. Load it manually, which takes abo
 4. Click **Load unpacked** and select the `TerPrivacy` folder (the one that contains `manifest.json`).
 5. Pin the extension, then open or reload [web.whatsapp.com](https://web.whatsapp.com) or [instagram.com](https://www.instagram.com).
 
-**Update:** pull or download the latest code, then click ↻ on the TerPrivacy card in the extensions page.
+**Update:** download the new zip, replace the old folder with the new one, then click ↻ on the TerPrivacy card in the extensions page. Your settings are kept.
+
+<details>
+<summary>Developers: run from source</summary>
+
+```bash
+git clone https://github.com/copycatcodex/TerPrivacy.git
+```
+
+Then load the cloned folder with **Load unpacked**.
+
+</details>
 
 ## How it works
 
-- One generated `<style>` tag per page applies CSS `filter: blur()`. New messages are covered as they appear, with no per-message scripting.
-- All selectors live in [`core.js`](core.js). When WhatsApp or Instagram change their page layout, that is the only file to fix.
+- One generated `<style>` tag per page applies CSS `filter: blur()`. New messages are covered as they appear.
+- WhatsApp is matched with CSS selectors. Instagram's class names are random, so TerPrivacy tags its elements by layout (small picture = profile photo, first line of a chat row = name, and so on). Anything not tagged yet stays blurred.
+- All selectors and the tagging rules live in [`core.js`](core.js). When WhatsApp or Instagram change their page layout, that is the only file to fix.
 - The only permission is `storage`. No network requests, no analytics. Your chats never leave your browser.
 
 Run the tests:
@@ -92,6 +101,7 @@ Contributions are welcome! 🎉
 
 - **Something not blurred, or blurred when it should not be?** Open an issue with the browser, the site, and the element's HTML. To get the HTML, right-click the element, choose **Inspect**, then right-click it in the Elements panel and choose **Copy → Copy outerHTML**.
 - **Pull requests:** fork, branch, change, run `node test.js`, open a PR. Selector fixes in `core.js` are the most valuable kind.
+- **Releases (maintainer):** bump `version` in `manifest.json`, commit, then push a matching tag, e.g. `git tag v1.3.0 && git push origin v1.3.0`. GitHub Actions builds `TerPrivacy.zip` and publishes the release.
 - Ideas for new sites or features are welcome in issues.
 
 <div align="center">

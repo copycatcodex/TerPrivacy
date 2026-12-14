@@ -1,0 +1,29 @@
+# Push a tag like v1.3.0 (same as "version" in manifest.json) to publish TerPrivacy.zip as a GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest version
+        run: test "v$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+
+      - name: Build TerPrivacy.zip
+        run: |
+          mkdir TerPrivacy
+          cp -r manifest.json core.js content.js popup.html popup.js logo.svg icons LICENSE TerPrivacy/
+          zip -r TerPrivacy.zip TerPrivacy
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: TerPrivacy.zip
+          generate_release_notes: true

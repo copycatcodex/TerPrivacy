@@ -9,6 +9,13 @@ const IG_UNIT = ['a', '[role="button"]', '[role="listitem"]', '[role="row"]', '[
 // Instagram: the left menu is not a <nav>, so content.js marks it [data-sb-skip] (see markIgSidebar) and it stays readable.
 const IG_SKIP = ':not(nav *):not([data-sb-skip] *)';
 const IG_NOT = IG_SKIP + ':not([contenteditable] *):not([role="textbox"] *)';
+// Instagram text holders. span:not(span span) = outermost spans only, so nested text is not blurred twice;
+// div:not(:has(*)) = innermost divs, for text placed straight in a div (e.g. reply bubbles).
+const IG_TEXT = [`span:not(span span)${IG_NOT}`, `div[dir="auto"]:not(:has(span))${IG_NOT}`, `div:not(:has(*))${IG_NOT}`];
+const IG_PIC = [`img${IG_SKIP}`, `video${IG_SKIP}`];
+const IG_ROW = 'a, [role="button"], [role="link"], [role="listitem"]';
+const IG_AVATAR_MAX = 64; // px: thread-list and chat avatars are 24-56px, message photos are larger
+const tp = k => [`[data-tp="${k}"]`];
 
 const SB = {
   ITEMS: {
@@ -27,12 +34,13 @@ const SB = {
       },
       input: { label: 'Message input box', sel: ['#main footer [contenteditable="true"]'], unit: ['#main footer'] },
     },
-    // shortcut: Instagram markup gives no reliable way to tell names from previews, so items are by element type; split further once real DM HTML is available.
+    // Instagram class names are random, so content.js tags elements with data-tp (see classifyIg) and these select the tags.
     ig: {
-      // span:not(span span) = outermost spans only, so nested text is not blurred twice.
-      // div:not(:has(*)) = innermost divs, for text placed straight in a div (e.g. reply bubbles).
-      text: { label: 'Names, previews & messages', sel: [`span:not(span span)${IG_NOT}`, `div[dir="auto"]:not(:has(span))${IG_NOT}`, `div:not(:has(*))${IG_NOT}`], unit: IG_UNIT },
-      media: { label: 'Photos, avatars & videos', sel: [`img${IG_SKIP}`, `video${IG_SKIP}`], unit: IG_UNIT },
+      name: { label: 'Names', sel: tp('name'), unit: IG_UNIT },
+      avatar: { label: 'Profile photos', sel: tp('avatar'), unit: IG_UNIT },
+      preview: { label: 'Last message preview', sel: tp('preview'), unit: IG_UNIT },
+      message: { label: 'Message text', sel: tp('message'), unit: IG_UNIT },
+      media: { label: 'Media (photos/videos)', sel: tp('media'), unit: IG_UNIT },
       input: { label: 'Message input box', sel: ['[contenteditable="true"]', '[role="textbox"]', 'textarea'], unit: [] },
     },
   },
@@ -53,6 +61,32 @@ const SB = {
     return box;
   },
 
+  // Tags Instagram text and pictures inside root with data-tp = name | avatar | preview | message | media.
+  // shortcut: by layout, not by markup: small picture = avatar; in a chat row (clickable, under 120px tall, with an
+  // avatar) the first text is the name and the rest is the preview; other text = message. Upgrade if rows misclassify.
+  classifyIg(root) {
+    for (const el of root.querySelectorAll(IG_PIC.map(x => x + ':not([data-tp])').join(','))) {
+      const w = el.getBoundingClientRect().width;
+      if (el.tagName === 'VIDEO') el.dataset.tp = 'media';
+      else if (w > 0) el.dataset.tp = w <= IG_AVATAR_MAX ? 'avatar' : 'media'; // width 0 = not loaded yet, try later
+    }
+    const textSel = IG_TEXT.join(',');
+    for (const el of root.querySelectorAll(IG_TEXT.map(x => x + ':not([data-tp])').join(','))) {
+      const row = SB.igRow(el);
+      if (row === false) continue; // row avatar still loading: decide on a later scan
+      const first = row && [...row.querySelectorAll(textSel)].find(t => t.textContent.trim());
+      el.dataset.tp = !row ? 'message' : el === first ? 'name' : 'preview';
+    }
+  },
+  igRow(el) {
+    for (let r = el.closest(IG_ROW); r; r = r.parentElement && r.parentElement.closest(IG_ROW)) {
+      if (r.querySelector('[role="textbox"], [contenteditable="true"]') || r.getBoundingClientRect().height > 120) return null;
+      if (r.querySelector('img[data-tp="avatar"]')) return r;
+      if (r.querySelector('img:not([data-tp])')) return false;
+    }
+    return null;
+  },
+
   IG_SCOPE: { inbox: 'html.sb-ig-inbox body', popup: '[data-sb-igpop]' },
 
   DEFAULTS: {
@@ -62,7 +96,7 @@ const SB = {
     },
     ig: {
       enabled: true, level: 8, mode: 'all', hover: true, inbox: true, popup: true,
-      items: { text: true, media: true, input: false },
+      items: { name: true, avatar: true, preview: true, message: true, media: true, input: false },
     },
   },
 
@@ -71,6 +105,10 @@ const SB = {
     const s = { ...d, ...stored, items: { ...d.items, ...(stored && stored.items) } };
     if (typeof s.hover === 'string') s.hover = s.hover !== 'off'; // v1.x stored 'off' | 'all' | 'pick'
     delete s.hoverItems;
+    if ('text' in s.items) { // v1.2 Instagram had one "text" item
+      for (const k of ['name', 'preview', 'message']) if (!(stored.items && k in stored.items)) s.items[k] = s.items.text;
+      delete s.items.text;
+    }
     return s;
   },
 
@@ -88,13 +126,13 @@ const SB = {
     if (!s.enabled || s.level <= 0) return '';
     const scopes = site === 'wa' ? [''] : ['inbox', 'popup'].filter(k => s[k]).map(k => SB.IG_SCOPE[k] + ' ');
     if (!scopes.length) return '';
-    return Object.entries(SB.ITEMS[site])
-      .filter(([k]) => s.mode === 'all' || s.items[k])
-      .map(([, it]) => SB.rule(
-        scopes.flatMap(sc => it.sel.map(x => sc + x)),
-        scopes.flatMap(sc => it.unit.map(u => sc + u)),
-        s.level, s.hover))
-      .join('');
+    const items = Object.entries(SB.ITEMS[site]).filter(([k]) => s.mode === 'all' || s.items[k]).map(([, it]) => it);
+    // Instagram: anything not tagged yet stays blurred, so nothing flashes readable before classifyIg runs.
+    if (site === 'ig') items.unshift({ sel: [...IG_TEXT, ...IG_PIC].map(x => x + ':not([data-tp])'), unit: IG_UNIT });
+    return items.map(it => SB.rule(
+      scopes.flatMap(sc => it.sel.map(x => sc + x)),
+      scopes.flatMap(sc => it.unit.map(u => sc + u)),
+      s.level, s.hover)).join('');
   },
 };
 

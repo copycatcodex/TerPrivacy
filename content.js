@@ -39,7 +39,7 @@ if (site === 'ig') {
     const inbox = location.pathname.startsWith('/direct');
     document.documentElement.classList.toggle('sb-ig-inbox', inbox);
     SB.markIgSidebar(document);
-    if (inbox) return;
+    if (inbox) { SB.classifyIg(document.body); return; }
     for (const el of document.querySelectorAll('a[href^="/direct/t/"], div[role="textbox"][contenteditable="true"]')) {
       if (!el.closest('main, [data-sb-igpop], [data-sb-skip]')) markPopup(el);
     }
@@ -48,6 +48,7 @@ if (site === 'ig') {
       const el = document.elementFromPoint(innerWidth - 60, y);
       if (el && !el.closest('[data-sb-igpop]')) markPopup(el);
     }
+    for (const p of document.querySelectorAll('[data-sb-igpop]')) SB.classifyIg(p);
   };
   new MutationObserver(() => { if (!timer) timer = setTimeout(scan, 100); })
     .observe(document.documentElement, { childList: true, subtree: true });
