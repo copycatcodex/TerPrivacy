@@ -27,12 +27,13 @@ if (site === 'ig') {
     timer = 0;
     const inbox = location.pathname.startsWith('/direct');
     document.documentElement.classList.toggle('sb-ig-inbox', inbox);
-    if (inbox) return;
+    if (inbox) { SB.markIgSidebar(document); return; }
     for (const el of document.querySelectorAll('a[href^="/direct/t/"], div[role="textbox"][contenteditable="true"]')) {
-      if (el.closest('main, [data-sb-igpop]')) continue;
+      if (el.closest('main, [data-sb-igpop], [data-sb-skip]')) continue;
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
         if (getComputedStyle(p).position !== 'fixed') continue;
-        if (p.getBoundingClientRect().width < innerWidth * 0.6) p.setAttribute('data-sb-igpop', '');
+        // never mark the left menu as a popup
+        if (p.getBoundingClientRect().width < innerWidth * 0.6 && !p.querySelector(SB.IG_MENU_LINKS)) p.setAttribute('data-sb-igpop', '');
         break;
       }
     }

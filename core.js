@@ -6,8 +6,9 @@
 const WA_LIST = ['#pane-side [role="listitem"]', '#pane-side [role="row"]'];
 const WA_BUBBLE = ['#main [role="row"]', '#main .message-in', '#main .message-out'];
 const IG_UNIT = ['a', '[role="button"]', '[role="listitem"]', '[role="row"]', '[role="gridcell"]'];
-// Instagram: :not(nav *) keeps the left menu readable.
-const IG_NOT = ':not(nav *):not([contenteditable] *):not([role="textbox"] *)';
+// Instagram: the left menu is not a <nav>, so content.js marks it [data-sb-skip] (see markIgSidebar) and it stays readable.
+const IG_SKIP = ':not(nav *):not([data-sb-skip] *)';
+const IG_NOT = IG_SKIP + ':not([contenteditable] *):not([role="textbox"] *)';
 
 const SB = {
   ITEMS: {
@@ -30,9 +31,24 @@ const SB = {
     ig: {
       // span:not(span span) = outermost spans only, so nested text is not blurred twice.
       text: { label: 'Names, previews & messages', sel: [`span:not(span span)${IG_NOT}`, `div[dir="auto"]:not(:has(span))${IG_NOT}`], unit: IG_UNIT },
-      media: { label: 'Photos, avatars & videos', sel: ['img:not(nav *)', 'video'], unit: IG_UNIT },
+      media: { label: 'Photos, avatars & videos', sel: [`img${IG_SKIP}`, `video${IG_SKIP}`], unit: IG_UNIT },
       input: { label: 'Message input box', sel: ['[contenteditable="true"]', '[role="textbox"]', 'textarea'], unit: [] },
     },
+  },
+
+  // Marks Instagram's left menu (logo, Home, Search, Explore, Reels, Messages, ...) as [data-sb-skip].
+  // shortcut: found by its links, then widened while the column stays narrower than 400px; upgrade if IG renames these routes.
+  IG_MENU_LINKS: 'a[href="/"], a[href="/explore/"], a[href="/reels/"], a[href^="/direct/inbox"]',
+  markIgSidebar(doc) {
+    const links = [...doc.querySelectorAll(SB.IG_MENU_LINKS)].filter(a => !a.closest('[data-sb-skip]'));
+    if (links.length < 2) return null;
+    let box = links[0].parentElement;
+    while (box && !links.every(a => box.contains(a))) box = box.parentElement;
+    const narrow = el => el && el !== doc.body && el.getBoundingClientRect().width < 400;
+    if (!narrow(box)) return null;
+    while (narrow(box.parentElement)) box = box.parentElement;
+    box.setAttribute('data-sb-skip', '');
+    return box;
   },
 
   IG_SCOPE: { inbox: 'html.sb-ig-inbox body', popup: '[data-sb-igpop]' },
