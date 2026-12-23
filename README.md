@@ -4,6 +4,8 @@
 
 # TerPrivacy
 
+<sub><b>English</b> · <a href="README_ID.md">Bahasa Indonesia</a></sub>
+
 **Blur your WhatsApp Web and Instagram DMs. Hover to peek.**
 
 Read your chats in a café, on a train, or while sharing your screen, without anyone else reading them too.
@@ -81,6 +83,23 @@ Run the tests:
 ```bash
 node test.js
 ```
+
+## Support TerPrivacy
+
+TerPrivacy is free and built in my spare time. If it saved you from an awkward screen-share moment, you can buy me a token:
+
+<p align="center">
+  <a href="https://ko-fi.com/tellurfriend"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Token-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Buy me a token on Ko-fi"></a>
+  <a href="assets/qris.png"><img src="https://img.shields.io/badge/QRIS-Scan%20to%20pay-1D4ED8?style=for-the-badge" alt="Pay with QRIS"></a>
+</p>
+
+<details>
+<summary>Prefer QRIS? (Indonesia)</summary>
+<br>
+<p align="center">
+  <img src="assets/qris.png" alt="QRIS payment code" width="260">
+</p>
+</details>
 
 ## Disclaimer
 
