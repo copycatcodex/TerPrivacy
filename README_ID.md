@@ -89,8 +89,8 @@ node test.js
 TerPrivacy gratis dan dibuat di waktu luang saya. Kalau ini menyelamatkanmu dari momen berbagi layar yang canggung, kamu bisa mentraktir saya satu token:
 
 <p align="center">
-  <a href="https://ko-fi.com/tellurfriend"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Token-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Buy me a token di Ko-fi"></a>
-  <a href="assets/qris.png"><img src="https://img.shields.io/badge/QRIS-Scan%20to%20pay-1D4ED8?style=for-the-badge" alt="Bayar dengan QRIS"></a>
+  <a href="https://ko-fi.com/tellurfriend"><img src="assets/ko-fi.webp" alt="Support me on Ko-fi" height="64"></a>
+  <a href="assets/qris.png"><img src="assets/q-ris.webp" alt="Bayar dengan QRIS" height="64"></a>
 </p>
 
 <details>
